@@ -13,6 +13,7 @@ const userSchema = new mongoose.Schema(
     avatar: String,
     acceptFriends: Array,
     requestFriends: Array,
+    statusOnline: String,
     friendsList: [
       {
         user_id: String,

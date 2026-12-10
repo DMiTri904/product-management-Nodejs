@@ -76,3 +76,27 @@ module.exports.accept = async (req, res) => {
     users
   })
 }
+// [GET] users/friends
+module.exports.friends = async (req, res) => {
+  //Socket
+  userSocket(res)
+  //Socket
+
+  const userId = res.locals.user.id
+  const myUser = await User.findOne({
+    _id: userId
+  })
+
+  const friendsList = myUser.friendsList
+  const friendsListId = friendsList.map(item => item.user_id)
+  const users = await User.find({
+    _id: { $in: friendsListId },
+    status: 'active',
+    deleted: false
+  }).select('id fullName avatar statusOnline')
+
+  res.render('client/pages/users/friends', {
+    pageTitle: 'Danh sách bạn bè',
+    users
+  })
+}
