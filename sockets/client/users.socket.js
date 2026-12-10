@@ -1,4 +1,5 @@
 const User = require('../../models/user.model')
+const RoomChat = require('../../models/room-chat.model')
 
 module.exports = async res => {
   _io.once('connection', socket => {
@@ -120,36 +121,61 @@ module.exports = async res => {
         )
       }
     })
+
     //Người dùng chấp nhận kết bạn
     socket.on('CLIENT_ACCEPT_FRIEND', async userId => {
       const myUserId = res.locals.user.id
 
-      // Thêm {user_id, room_chat_id} của A vào friendList của B
-      // Xóa id của A trong acceptFriends của B
       const existUserAInB = await User.findOne({
         _id: myUserId,
         acceptFriends: userId
       })
+
+      const existUserBInA = await User.findOne({
+        _id: userId,
+        requestFriends: myUserId
+      })
+
+      let roomChat
+      // Tạo phòng chat chung
+      if (existUserAInB && existUserBInA) {
+        roomChat = new RoomChat({
+          typeRoom: 'friend',
+          users: [
+            {
+              user_id: userId,
+              role: 'superAdmin'
+            },
+            {
+              user_id: myUserId,
+              role: 'superAdmin'
+            }
+          ]
+        })
+        await roomChat.save()
+      }
+      // Thêm {user_id, room_chat_id} của A vào friendList của B
+      // Xóa id của A trong acceptFriends của B
       if (existUserAInB) {
         await User.updateOne(
           { _id: myUserId },
           {
-            $push: { friendsList: { user_id: userId, room_chat_id: '' } },
+            $push: {
+              friendsList: { user_id: userId, room_chat_id: roomChat.id }
+            },
             $pull: { acceptFriends: userId }
           }
         )
       }
       // Thêm {user_id, room_chat_id} của B vào friendList của A
       // Xóa id của B trong requestFriends của A
-      const existUserBInA = await User.findOne({
-        _id: userId,
-        requestFriends: myUserId
-      })
       if (existUserBInA) {
         await User.updateOne(
           { _id: userId },
           {
-            $push: { friendsList: { user_id: myUserId, room_chat_id: '' } },
+            $push: {
+              friendsList: { user_id: myUserId, room_chat_id: roomChat.id }
+            },
             $pull: { requestFriends: myUserId }
           }
         )
