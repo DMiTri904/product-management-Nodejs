@@ -5,6 +5,7 @@ const cartRoutes = require('./cart.route')
 const chatRoutes = require('./chat.route')
 const userRoutes = require('./user.route')
 const usersRoutes = require('./users.route')
+const roomChatRoutes = require('./rooms-chat.route')
 const checkoutRoutes = require('./checkout.route')
 const categoryMiddleware = require('../../middlewares/client/category.middleware')
 const cartMiddleware = require('../../middlewares/client/cart.middleware')
@@ -26,4 +27,5 @@ module.exports = app => {
   app.use('/user', userRoutes)
   app.use('/users', authMiddleware.requireAuth, usersRoutes)
   app.use('/chat', authMiddleware.requireAuth, chatRoutes)
+  app.use('/rooms-chat', authMiddleware.requireAuth, roomChatRoutes)
 }
